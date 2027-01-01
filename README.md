@@ -52,9 +52,23 @@ no private data, and no customer/family data ever go in this repo.
 - **Consensus veto + hash-chained audit:** tamper-evident decision replay.
 - **Delivery-promise detector:** captions promising a date are blocked.
 
+## Risk-limit guard (src/risk_guard.py) — simulation only
+Founder-taught limits any new agent applies from shared memory:
+**max loss per decision** (worst case, e.g. $50), **diversification cap**
+(no single asset/product line over e.g. 25% of the total), **stop-loss**
+(exit line at e.g. -10%; a wider stop is blocked), and **no trade without
+founder approval** — even a triggered stop-loss exit waits for her yes.
+Every verdict goes through the Auditor's hash-chained log. Synthetic data
+only: no orders, no broker/exchange, no keys. It caps how far one decision
+can run; it does not prevent market losses.
+```bash
+python3 demo/risk_demo.py       # risk guard: blocked/approved simulated decisions
+```
+
 ## Run everything (offline, no accounts)
 ```bash
 python3 demo/run_demo.py        # two-session demo
+python3 demo/risk_demo.py       # risk-limit guard demo
 python3 demo/benchmark.py       # 20/20 new-agent rule application + token savings
 python3 -m unittest discover tests -v
 python3 ui/app.py               # dashboard http://127.0.0.1:8765
