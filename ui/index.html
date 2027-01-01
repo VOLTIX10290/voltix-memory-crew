@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLTIX Memory Crew — La Memoria que Ayuda</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0b1020;color:#eef}
+header{padding:28px;background:linear-gradient(120deg,#14215c,#7a2d8b)}
+h1{margin:0;font-size:30px}.sub{opacity:.85}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;padding:18px}
+.card{background:#151c38;border:1px solid #2b3766;border-radius:14px;padding:16px}
+input,textarea{width:100%;box-sizing:border-box;margin:5px 0;padding:9px;border-radius:8px;border:1px solid #3a4780;background:#0d1430;color:#eef}
+button{background:#ffb020;border:0;padding:10px 16px;border-radius:9px;font-weight:700;cursor:pointer}
+pre{white-space:pre-wrap;background:#0d1430;padding:10px;border-radius:9px;min-height:44px}
+.ok{color:#5ee38d}.bad{color:#ff7a7a}small{opacity:.75}
+</style></head><body>
+<header><h1>🧠 VOLTIX Memory Crew</h1>
+<div class="sub">La Memoria que Ayuda — teach once in Session 1. A brand-new agent applies it in Session 2. Nobody re-teaches it: shared memory (Meko) does.</div></header>
+<main>
+<section class="card"><h2>Session 2 · Agente VOLTIX (new agent)</h2>
+<input id="product" value="Taza Amor"><input id="price" value="15.80">
+<input id="cost" value="6.32"><input id="code" value="RAIZ10">
+<input id="caption" placeholder="Caption (try: arrives on Jan 5)">
+<button onclick="checkVoltix()">Check post</button><pre id="vout"></pre>
+<small>Try product “Random Mug” with RAIZ10 — it must BLOCK. It was never told the list.</small></section>
+<section class="card"><h2>Session 2 · Agente Mis Poesía</h2>
+<textarea id="verse" rows="4">Ya sobreviviste. ¿Desde dónde me lees? — Mis Poesías T.D.R</textarea>
+<button onclick="checkPoesia()">Check verse</button><pre id="pout"></pre>
+<small>Remove the signature or add “comparte para ganar” — it must BLOCK.</small></section>
+<section class="card"><h2>Recall — only what matters</h2>
+<input id="q" value="discount code for a mug">
+<button onclick="recall()">Recall</button><pre id="rout"></pre>
+<small>Bilingual: ask in English, recall rules taught in Spanish. Small context = fewer tokens.</small></section>
+<section class="card"><h2>Shared memory · audit · savings</h2>
+<button onclick="state()">Refresh</button> <button onclick="reset()">Reset demo</button>
+<pre id="sout"></pre></section>
+</main>
+<script>
+const post=async(u,b)=>(await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();
+const show=(id,t,ok)=>{const e=document.getElementById(id);e.textContent=t;e.className=ok===undefined?'':ok?'ok':'bad'};
+async function checkVoltix(){const r=await post('/api/check-voltix',{product:product.value,price:price.value,cost:cost.value,code:code.value,caption:caption.value});show('vout',r.trace,r.approved);state()}
+async function checkPoesia(){const r=await post('/api/check-poesia',{text:verse.value});show('pout',r.trace,r.approved);state()}
+async function recall(){const r=await post('/api/recall',{query:q.value});show('rout',JSON.stringify(r,null,2))}
+async function reset(){await post('/api/reset',{});state()}
+async function state(){const r=await (await fetch('/api/state')).json();
+ show('sout','MEMORY KEYS: '+Object.keys(r.memory).join(', ')+'\n\nTOKEN SAVINGS vs giant prompt:\n'+
+ r.savings.map(s=>`• ${s.query}: ${s.recall_tokens}/${s.full_tokens} tokens (${s.saved_pct}% saved)`).join('\n')+
+ '\n\nAUDIT CHAIN (hash-linked):\n'+r.audit_chain.map(a=>a.hash+'  '+a.entry).join('\n')+
+ (r.proposals.length?'\n\nLEARNER PROPOSALS (founder approves):\n'+JSON.stringify(r.proposals,null,2):''))}
+state();
+</script></body></html>
