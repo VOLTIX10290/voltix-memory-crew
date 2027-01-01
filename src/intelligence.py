@@ -23,6 +23,10 @@ SYNONYMS = {
     "fecha": ["date", "promised", "promesa"], "precio": ["price"],
     "poesia": ["poetry", "poem", "verso"], "poetry": ["poesia"],
     "tienda": ["store", "shop"], "regla": ["rule"], "rule": ["regla"],
+    "riesgo": ["risk", "loss", "perdida"], "risk": ["riesgo"],
+    "perdida": ["loss", "risk"], "loss": ["perdida"],
+    "diversificacion": ["diversification", "cap"], "aprobacion": ["approval"],
+    "approval": ["aprobacion"],
 }
 
 class Recall:
